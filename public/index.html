@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pardhiv Pdf – Free PDF Tools</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#05030f"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pardhiv Pdf">
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1d2433;--muted:#6b7385;--brand:#e5322d;--line:#e3e6ef}
+@media(prefers-color-scheme:dark){:root{--bg:#12141b;--card:#1b1e28;--text:#eef0f6;--muted:#9aa1b4;--line:#2b3040}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{padding:18px 5vw;display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:24px}.logo b{color:var(--brand)}
+.hero{text-align:center;padding:40px 5vw 10px}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,5vw,40px)}
+.hero p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;padding:28px 5vw}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;cursor:pointer;transition:.15s}
+.tool:hover{transform:translateY(-3px);border-color:var(--brand)}
+.tool .ic{font-size:32px}.tool h3{margin:10px 0 4px;font-size:17px}.tool p{margin:0;color:var(--muted);font-size:14px}
+#panel{display:none;max-width:640px;margin:28px auto;padding:0 5vw}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.back{background:none;border:0;color:var(--brand);cursor:pointer;font-size:15px;padding:0;margin-bottom:12px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:30px;text-align:center;color:var(--muted);cursor:pointer;margin:14px 0}
+.drop.over{border-color:var(--brand)}
+ul{list-style:none;padding:0;margin:0 0 12px}
+li{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;font-size:14px}
+li button{border:0;background:none;color:var(--brand);cursor:pointer;font-size:16px}
+label{display:block;margin:10px 0 4px;font-size:14px;color:var(--muted)}
+input[type=text],input[type=number],select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px}
+.go{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+.go:disabled{opacity:.5;cursor:wait}
+#out{margin-top:12px;font-size:14px;line-height:1.5;word-break:break-word}
+#msg{margin-top:12px;font-size:14px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
+.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font-size:14px}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+#am{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center;z-index:9;padding:20px}
+#am .box{width:100%;max-width:380px}
+#ae{color:var(--brand);font-size:14px;margin-top:10px;min-height:18px}
+input[type=email],input[type=password],input[type=password]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px}
+</style>
+</head>
+<body>
+<header><img src="icon-192.png" alt="" style="width:42px;height:42px;border-radius:11px"><div class="logo">Pardhiv <b>Pdf</b></div><div id="auth" style="margin-left:auto;display:flex;align-items:center;gap:8px"></div></header>
+
+<section id="home">
+  <div class="hero"><h1>All your PDF tools in one place</h1><p>Free • Private – files never leave your browser</p></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="panel"><div class="box">
+  <button class="back" onclick="home()">← All tools</button>
+  <h2 id="ptitle" style="margin:0 0 4px"></h2><p id="pdesc" style="margin:0;color:var(--muted)"></p>
+  <div class="drop" id="drop">Click or drag &amp; drop files here</div>
+  <input type="file" id="file" hidden>
+  <ul id="list"></ul>
+  <div id="opts"></div>
+  <button class="go" id="go">Run</button>
+  <div id="msg"></div>
+  <div id="out"></div>
+</div></section>
+<div id="am" onclick="if(event.target===this)this.style.display='none'"><div class="box">
+  <h2 id="at" style="margin:0 0 6px"></h2>
+  <div id="nw"><label>Name</label><input id="an" type="text"></div>
+  <label>Email</label><input id="aem" type="email">
+  <label>Password</label><input id="ap" type="password">
+  <button class="go" onclick="submitAuth()">Continue</button>
+  <div id="ae"></div>
+  <p style="text-align:center;margin:8px 0 0"><a href="#" id="sw" style="color:var(--brand)" onclick="showAuth(mode==='login'?'signup':'login');return false"></a></p>
+</div></div>
+<footer>Pardhiv Pdf © 2026</footer>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const {PDFDocument,rgb,degrees,StandardFonts}=PDFLib;
+
+// ---------- helpers ----------
+const save=(data,name,type='application/pdf')=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+const buf=f=>f.arrayBuffer();
+const ranges=(s,total)=>{ // "1-3,5" -> [0,1,2,4]
+  const out=[];
+  s.split(',').forEach(p=>{
+    p=p.trim();if(!p)return;
+    const [a,b]=p.split('-').map(Number);
+    for(let i=a;i<=(b||a);i++)if(i>=1&&i<=total&&!out.includes(i-1))out.push(i-1);
+  });
+  if(!out.length)throw Error('Enter valid page numbers, e.g. 1-3,5');
+  return out;
+};
+const toPng=file=>new Promise((res,rej)=>{
+  const img=new Image();img.onload=()=>{
+    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+    c.getContext('2d').drawImage(img,0,0);
+    c.toBlob(b=>b.arrayBuffer().then(res),'image/png');
+  };img.onerror=rej;img.src=URL.createObjectURL(file);
+});
+const base=f=>f.name.replace(/\.[^.]+$/,'');
+
+// ---------- tools ----------
+const TOOLS={
+ merge:{ic:'🧩',t:'Merge PDF',d:'Combine many PDFs into one.',multi:true,accept:'.pdf',opts:[],
+  async run(files){
+    const out=await PDFDocument.create();
+    for(const f of files){
+      const src=await PDFDocument.load(await buf(f));
+      (await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p));
+    }
+    save(await out.save(),'merged.pdf');
+  }},
+ split:{ic:'✂️',t:'Split / Extract Pages',d:'Pull out selected pages into a new PDF.',accept:'.pdf',
+  opts:[{id:'r',l:'Pages to keep (e.g. 1-3,5)',v:'1'}],
+  async run([f],o){
+    const src=await PDFDocument.load(await buf(f)),out=await PDFDocument.create();
+    const idx=ranges(o.r,src.getPageCount());
+    (await out.copyPages(src,idx)).forEach(p=>out.addPage(p));
+    save(await out.save(),base(f)+'-split.pdf');
+  }},
+ remove:{ic:'🗑️',t:'Remove Pages',d:'Delete unwanted pages.',accept:'.pdf',
+  opts:[{id:'r',l:'Pages to delete (e.g. 2,4-6)',v:'1'}],
+  async run([f],o){
+    const doc=await PDFDocument.load(await buf(f));
+    const idx=ranges(o.r,doc.getPageCount()).sort((a,b)=>b-a);
+    if(idx.length>=doc.getPageCount())throw Error('Cannot delete all pages');
+    idx.forEach(i=>doc.removePage(i));
+    save(await doc.save(),base(f)+'-edited.pdf');
+  }},
+ rotate:{ic:'🔄',t:'Rotate PDF',d:'Rotate every page.',accept:'.pdf',
+  opts:[{id:'a',l:'Angle',type:'select',list:['90','180','270'],v:'90'}],
+  async run([f],o){
+    const doc=await PDFDocument.load(await buf(f));
+    doc.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+Number(o.a))%360)));
+    save(await doc.save(),base(f)+'-rotated.pdf');
+  }},
+ img2pdf:{ic:'🖼️',t:'Image to PDF',d:'JPG / PNG / WEBP images into one PDF.',multi:true,accept:'image/*',opts:[],
+  async run(files){
+    const doc=await PDFDocument.create();
+    for(const f of files){
+      let img;
+      if(f.type==='image/jpeg')img=await doc.embedJpg(await buf(f));
+      else if(f.type==='image/png')img=await doc.embedPng(await buf(f));
+      else img=await doc.embedPng(await toPng(f));
+      doc.addPage([img.width,img.height]).drawImage(img,{x:0,y:0,width:img.width,height:img.height});
+    }
+    save(await doc.save(),'images.pdf');
+  }},
+ pdf2jpg:{ic:'📷',t:'PDF to JPG',d:'Convert each page into a JPG image.',accept:'.pdf',opts:[],
+  async run([f],o,say){
+    const pdf=await pdfjsLib.getDocument({data:await buf(f)}).promise;
+    for(let i=1;i<=pdf.numPages;i++){
+      say(`Converting page ${i} / ${pdf.numPages}…`);
+      const page=await pdf.getPage(i),vp=page.getViewport({scale:2});
+      const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+      await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
+      save(blob,`${base(f)}-page${i}.jpg`);
+      await new Promise(r=>setTimeout(r,400));
+    }
+  }},
+ watermark:{ic:'💧',t:'Add Watermark',d:'Stamp text across every page.',accept:'.pdf',
+  opts:[{id:'t',l:'Watermark text',v:'Pardhiv Pdf',type:'text'},{id:'s',l:'Font size',v:60,type:'number'}],
+  async run([f],o){
+    const doc=await PDFDocument.load(await buf(f)),font=await doc.embedFont(StandardFonts.HelveticaBold);
+    const size=Number(o.s)||60;
+    doc.getPages().forEach(p=>{
+      const {width,height}=p.getSize(),w=font.widthOfTextAtSize(o.t,size);
+      p.drawText(o.t,{x:width/2-w/2*Math.cos(Math.PI/4),y:height/2-w/2*Math.sin(Math.PI/4),size,font,
+        color:rgb(.8,.1,.1),opacity:.25,rotate:degrees(45)});
+    });
+    save(await doc.save(),base(f)+'-watermarked.pdf');
+  }},
+ pagenum:{ic:'🔢',t:'Page Numbers',d:'Add page numbers at the bottom.',accept:'.pdf',opts:[],
+  async run([f]){
+    const doc=await PDFDocument.load(await buf(f)),font=await doc.embedFont(StandardFonts.Helvetica);
+    const pages=doc.getPages();
+    pages.forEach((p,i)=>{
+      const t=`${i+1} / ${pages.length}`,w=font.widthOfTextAtSize(t,11);
+      p.drawText(t,{x:p.getWidth()/2-w/2,y:20,size:11,font,color:rgb(.2,.2,.2)});
+    });
+    save(await doc.save(),base(f)+'-numbered.pdf');
+  }}
+};
+
+// ---------- more tools ----------
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const kb=n=>(n/1024).toFixed(0)+' KB';
+const renderPg=async(pdf,n,scale)=>{const pg=await pdf.getPage(n),vp=pg.getViewport({scale});
+  const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+  await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;return c};
+const jpgBuf=async(c,q=.9)=>(await new Promise(r=>c.toBlob(r,'image/jpeg',q))).arrayBuffer();
+const openPdf=async f=>pdfjsLib.getDocument({data:await buf(f)}).promise;
+const pageLines=async pg=>{const tc=await pg.getTextContent();const L=[];let y=null,s='';
+  tc.items.forEach(it=>{const yy=Math.round(it.transform[5]);if(y!==null&&Math.abs(yy-y)>3){L.push(s.trim());s=''}y=yy;s+=it.str+' '});
+  L.push(s.trim());return L.filter(Boolean)};
+const stamp=async(f,o,font,col)=>{
+  const doc=await PDFDocument.load(await buf(f)),fnt=await doc.embedFont(StandardFonts[font]),pages=doc.getPages();
+  const p=pages[Math.min(Math.max(+o.pg||1,1),pages.length)-1],{width,height}=p.getSize(),size=+o.s||18;
+  p.drawText(o.t,{x:width*o.x/100,y:height*(1-o.y/100)-size,size,font:fnt,color:rgb(...col)});
+  return doc.save()};
+const posOpts=[{id:'pg',l:'Page number',v:1,type:'number'},{id:'x',l:'X position (% from left)',v:10,type:'number'},{id:'y',l:'Y position (% from top)',v:10,type:'number'},{id:'s',l:'Font size',v:20,type:'number'}];
+
+Object.assign(TOOLS,{
+ organize:{ic:'🗂️',t:'Organize PDF',d:'Reorder pages. Pages not listed are dropped.',accept:'.pdf',
+  opts:[{id:'r',l:'New order (e.g. 3,1,2,4)',v:'1'}],
+  async run([f],o){
+    const src=await PDFDocument.load(await buf(f)),out=await PDFDocument.create();
+    (await out.copyPages(src,ranges(o.r,src.getPageCount()))).forEach(p=>out.addPage(p));
+    save(await out.save(),base(f)+'-organized.pdf');
+  }},
+ crop:{ic:'📐',t:'Crop PDF',d:'Trim margins from every page (in points, 72 = 1 inch).',accept:'.pdf',
+  opts:[{id:'t',l:'Top',v:20,type:'number'},{id:'b',l:'Bottom',v:20,type:'number'},{id:'l',l:'Left',v:20,type:'number'},{id:'r',l:'Right',v:20,type:'number'}],
+  async run([f],o){
+    const doc=await PDFDocument.load(await buf(f));
+    doc.getPages().forEach(p=>{const {width:w,height:h}=p.getSize();
+      const x=+o.l,y=+o.b,cw=w-x-+o.r,ch=h-y-+o.t;
+      if(cw<=0||ch<=0)throw Error('Margins too large');
+      p.setCropBox(x,y,cw,ch);p.setMediaBox(x,y,cw,ch)});
+    save(await doc.save(),base(f)+'-cropped.pdf');
+  }},
+ compress:{ic:'🗜️',t:'Compress PDF',d:'Shrink file size (pages become images, text not selectable).',accept:'.pdf',
+  opts:[{id:'q',l:'Compression',type:'select',list:['Strong','Medium','Light'],v:'Medium'}],
+  async run([f],o,say,show){
+    const Q={Strong:.4,Medium:.6,Light:.8}[o.q],pdf=await openPdf(f),out=await PDFDocument.create();
+    for(let i=1;i<=pdf.numPages;i++){
+      say(`Compressing page ${i} / ${pdf.numPages}…`);
+      const vp=(await pdf.getPage(i)).getViewport({scale:1}),c=await renderPg(pdf,i,1.3);
+      const img=await out.embedJpg(await jpgBuf(c,Q));
+      out.addPage([vp.width,vp.height]).drawImage(img,{x:0,y:0,width:vp.width,height:vp.height});
+    }
+    const bytes=await out.save();
+    show(`<b>${kb(f.size)}</b> → <b>${kb(bytes.length)}</b>`+(bytes.length>=f.size?' (already small – original may be better)':''));
+    save(bytes,base(f)+'-compressed.pdf');
+  }},
+ pdf2text:{ic:'📝',t:'PDF to Text / Markdown',d:'Extract text from a PDF (.md file).',accept:'.pdf',opts:[],
+  async run([f]){
+    const pdf=await openPdf(f);let md='';
+    for(let i=1;i<=pdf.numPages;i++)md+=`## Page ${i}\n\n`+(await pageLines(await pdf.getPage(i))).join('\n\n')+'\n\n';
+    save(new Blob([md],{type:'text/markdown'}),base(f)+'.md');
+  }},
+ repair:{ic:'🛠️',t:'Repair PDF',d:'Try to rebuild a damaged PDF.',accept:'.pdf',opts:[],
+  async run([f]){
+    const src=await PDFDocument.load(await buf(f),{ignoreEncryption:true,throwOnInvalidObject:false}),out=await PDFDocument.create();
+    (await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p));
+    save(await out.save(),base(f)+'-repaired.pdf');
+  }},
+ scan:{ic:'📱',t:'Scan to PDF',d:'Take photos with your phone camera → PDF.',multi:true,accept:'image/*',capture:true,opts:[],
+  run:(...a)=>TOOLS.img2pdf.run(...a)},
+ edit:{ic:'✏️',t:'Edit PDF (Add Text)',d:'Place text anywhere on a page.',accept:'.pdf',
+  opts:[{id:'t',l:'Text',v:'Hello',type:'text'},...posOpts],
+  async run([f],o){save(await stamp(f,o,'Helvetica',[0,0,0]),base(f)+'-edited.pdf')}},
+ sign:{ic:'✍️',t:'Sign PDF',d:'Add your typed signature on a page.',accept:'.pdf',
+  opts:[{id:'t',l:'Your name',v:'',type:'text'},...posOpts.map(x=>x.id==='s'?{...x,v:30}:x)],
+  async run([f],o){if(!o.t)throw Error('Enter your name');
+    save(await stamp(f,o,'TimesRomanItalic',[0,0,.55]),base(f)+'-signed.pdf')}},
+ redact:{ic:'⬛',t:'Redact PDF',d:'Black out an area permanently (pages become images).',accept:'.pdf',
+  opts:[{id:'r',l:'Pages (e.g. 1-2)',v:'1',type:'text'},{id:'x',l:'Box X (% from left)',v:10,type:'number'},{id:'y',l:'Box Y (% from top)',v:10,type:'number'},{id:'w',l:'Width (%)',v:40,type:'number'},{id:'h',l:'Height (%)',v:5,type:'number'}],
+  async run([f],o,say){
+    const raw=await buf(f),doc=await PDFDocument.load(raw.slice(0)),pdf=await pdfjsLib.getDocument({data:raw.slice(0)}).promise;
+    for(const i of ranges(o.r,doc.getPageCount())){
+      say(`Redacting page ${i+1}…`);
+      const c=await renderPg(pdf,i+1,2),g=c.getContext('2d');
+      g.fillStyle='#000';g.fillRect(c.width*o.x/100,c.height*o.y/100,c.width*o.w/100,c.height*o.h/100);
+      const img=await doc.embedJpg(await jpgBuf(c,.92)),{width,height}=doc.getPage(i).getSize();
+      doc.insertPage(i,[width,height]).drawImage(img,{x:0,y:0,width,height});doc.removePage(i+1);
+    }
+    save(await doc.save(),base(f)+'-redacted.pdf');
+  }},
+ compare:{ic:'🔍',t:'Compare PDF',d:'Add 2 PDFs – see text differences.',multi:true,accept:'.pdf',opts:[],
+  async run(fs,o,say,show){
+    if(fs.length<2)throw Error('Add 2 PDFs');
+    const get=async f=>{const p=await openPdf(f),L=[];for(let i=1;i<=p.numPages;i++)L.push(...await pageLines(await p.getPage(i)));return L};
+    const [a,b]=[await get(fs[0]),await get(fs[1])],A=new Set(a),B=new Set(b);
+    const rem=a.filter(x=>!B.has(x)),add=b.filter(x=>!A.has(x));
+    show(`<b style="color:#d33">Only in ${esc(fs[0].name)} (${rem.length})</b><br>${rem.map(esc).join('<br>')||'–'}<br><br>`+
+         `<b style="color:#2a2">Only in ${esc(fs[1].name)} (${add.length})</b><br>${add.map(esc).join('<br>')||'–'}`);
+  }},
+ ocr:{ic:'🔡',t:'OCR (Scan to Text)',d:'Read text from scanned PDFs or images.',accept:'.pdf,image/*',
+  opts:[{id:'lang',l:'Language',type:'select',list:['eng','tel','hin'],v:'eng'}],
+  async run([f],o,say){
+    if(!window.Tesseract)await new Promise((r,j)=>{const s=document.createElement('script');
+      s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js';s.onload=r;s.onerror=j;document.head.appendChild(s)});
+    const w=await Tesseract.createWorker(o.lang);let txt='';
+    if(f.type==='application/pdf'||f.name.endsWith('.pdf')){
+      const pdf=await openPdf(f);
+      for(let i=1;i<=pdf.numPages;i++){say(`Reading page ${i} / ${pdf.numPages}…`);
+        txt+=`--- Page ${i} ---\n`+(await w.recognize(await renderPg(pdf,i,2))).data.text+'\n'}
+    }else txt=(await w.recognize(f)).data.text;
+    await w.terminate();
+    save(new Blob([txt],{type:'text/plain'}),base(f)+'-ocr.txt');
+  }}
+});
+
+// ---------- server + AI + forms tools ----------
+async function srv(path,opt){
+  if(!me){showAuth('login');throw Error('Please login first – this tool needs an account')}
+  const r=await fetch(path,{method:'POST',...opt,headers:{Authorization:'Bearer '+tk(),...(opt.headers||{})}});
+  if(!r.ok){let m='Request failed';try{m=(await r.json()).error}catch{}
+    if(r.status===401){me=null;localStorage.removeItem('pardhiv_token');paintAuth();showAuth('login')}throw Error(m)}
+  return r;
+}
+const conv=(job,ext)=>async([f],o)=>{
+  const fd=new FormData();fd.append('file',f);if(o.password!==undefined)fd.append('password',o.password);
+  save(await (await srv('/api/convert/'+job,{body:fd})).blob(),base(f)+'.'+ext);
+};
+const aiCall=async(mode,text,lang)=>(await (await srv('/api/ai',{headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,text,lang})})).json()).text;
+const allText=async f=>{const pdf=await openPdf(f);let L=[];for(let i=1;i<=pdf.numPages;i++)L.push(...await pageLines(await pdf.getPage(i)));
+  const t=L.join('\n');if(t.trim().length<20)throw Error('No text found – scanned PDF? Use OCR first');return t};
+const showText=t=>`<div style="white-space:pre-wrap;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:50vh;overflow:auto">${esc(t)}</div>`;
+const LANGS=['Telugu','Hindi','English','Tamil','Kannada','Malayalam','Spanish','French','German','Arabic','Chinese','Japanese'];
+const pw=[{id:'password',l:'Password',v:'',type:'password'}];
+
+Object.assign(TOOLS,{
+ pdf2word:{ic:'📄',t:'PDF to Word',d:'Convert PDF to editable DOCX. 🔒 login',accept:'.pdf',opts:[],run:conv('pdf2word','docx')},
+ pdf2ppt:{ic:'📊',t:'PDF to PowerPoint',d:'Convert PDF to PPTX slides. 🔒 login',accept:'.pdf',opts:[],run:conv('pdf2ppt','pptx')},
+ pdf2excel:{ic:'📈',t:'PDF to Excel',d:'Tables in PDF to XLSX (best for simple tables). 🔒 login',accept:'.pdf',opts:[],run:conv('pdf2excel','xlsx')},
+ word2pdf:{ic:'🅦',t:'Word to PDF',d:'DOC / DOCX to PDF. 🔒 login',accept:'.doc,.docx,.odt,.rtf,.txt',opts:[],run:conv('word2pdf','pdf')},
+ ppt2pdf:{ic:'🅟',t:'PowerPoint to PDF',d:'PPT / PPTX to PDF. 🔒 login',accept:'.ppt,.pptx,.odp',opts:[],run:conv('ppt2pdf','pdf')},
+ excel2pdf:{ic:'🅧',t:'Excel to PDF',d:'XLS / XLSX / CSV to PDF. 🔒 login',accept:'.xls,.xlsx,.ods,.csv',opts:[],run:conv('excel2pdf','pdf')},
+ pdf2pdfa:{ic:'🗄️',t:'PDF to PDF/A',d:'Archive-style PDF/A conversion. 🔒 login',accept:'.pdf',opts:[],run:conv('pdf2pdfa','pdf')},
+ protect:{ic:'🔐',t:'Protect PDF',d:'Lock a PDF with a password. 🔒 login',accept:'.pdf',opts:pw,run:conv('protect','pdf')},
+ unlock:{ic:'🔓',t:'Unlock PDF',d:'Remove password (you must know it). 🔒 login',accept:'.pdf',opts:pw,run:conv('unlock','pdf')},
+ html2pdf:{ic:'🌐',t:'HTML to PDF',d:'Turn a web page URL into PDF. 🔒 login',nofile:true,opts:[{id:'url',l:'Web page URL',v:'https://',type:'text'}],
+  async run(_,o){save(await (await srv('/api/html2pdf',{headers:{'Content-Type':'application/json'},body:JSON.stringify({url:o.url})})).blob(),'webpage.pdf')}},
+ summarize:{ic:'🧠',t:'AI Summarizer',d:'Short summary of your PDF. 🔒 login',accept:'.pdf',opts:[],
+  async run([f],o,say,show){say('Reading PDF…');const t=await allText(f);say('Summarizing…');
+    const r=await aiCall('summarize',t.slice(0,60000));show(showText(r))}},
+ translate:{ic:'🌍',t:'Translate PDF',d:'Translate PDF text to another language. 🔒 login',accept:'.pdf',
+  opts:[{id:'lang',l:'Translate to',type:'select',list:LANGS,v:'Telugu'}],
+  async run([f],o,say,show){
+    const t=await allText(f),parts=[];let cur='';
+    t.split('\n').forEach(l=>{if((cur+l).length>7000){parts.push(cur);cur=''}cur+=l+'\n'});if(cur)parts.push(cur);
+    let out='';
+    for(let i=0;i<parts.length;i++){say(`Translating part ${i+1} / ${parts.length}…`);out+=await aiCall('translate',parts[i],o.lang)+'\n\n'}
+    show(showText(out));save(new Blob([out],{type:'text/plain'}),base(f)+'-'+o.lang+'.txt');
+  }},
+ forms:{ic:'📋',t:'PDF Forms',d:'Fill form fields in a PDF.',accept:'.pdf',opts:[],
+  async run([f],o,say,show){
+    const doc=await PDFDocument.load(await buf(f)),fl=doc.getForm().getFields();
+    if(!fl.length)throw Error('No fillable form fields found in this PDF');
+    window._form={doc,name:base(f)};const L=PDFLib;
+    show('<b>Fill the fields, then save:</b>'+fl.map((x,i)=>{const n=esc(x.getName());
+      if(x instanceof L.PDFTextField)return `<label>${n}</label><input type="text" data-i="${i}" value="${esc(x.getText()||'')}">`;
+      if(x instanceof L.PDFCheckBox)return `<label><input type="checkbox" data-i="${i}" ${x.isChecked()?'checked':''}> ${n}</label>`;
+      if(x instanceof L.PDFDropdown||x instanceof L.PDFRadioGroup){const sel=[].concat(x.getSelected()||[]);
+        return `<label>${n}</label><select data-i="${i}">${x.getOptions().map(op=>`<option ${sel.includes(op)?'selected':''}>${esc(op)}</option>`).join('')}</select>`}
+      return ''}).join('')+'<button class="go" onclick="formSave()">Save filled PDF</button>');
+  }}
+});
+async function formSave(){
+  const {doc,name}=window._form,L=PDFLib,fl=doc.getForm().getFields();
+  document.querySelectorAll('#out [data-i]').forEach(el=>{const x=fl[+el.dataset.i];
+    if(x instanceof L.PDFTextField)x.setText(el.value);
+    else if(x instanceof L.PDFCheckBox)el.checked?x.check():x.uncheck();
+    else x.select(el.value)});
+  save(await doc.save(),name+'-filled.pdf');
+}
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+let cur=null,files=[];
+$('grid').innerHTML=Object.entries(TOOLS).map(([k,t])=>
+  `<div class="tool" onclick="openTool('${k}')"><div class="ic">${t.ic}</div><h3>${t.t}</h3><p>${t.d}</p></div>`).join('');
+
+function openTool(k){
+  cur=TOOLS[k];files=[];
+  $('home').style.display='none';$('panel').style.display='block';
+  $('ptitle').textContent=cur.t;$('pdesc').textContent=cur.d;$('msg').textContent='';$('out').innerHTML='';
+  $('drop').style.display=cur.nofile?'none':'';const fi=$('file');fi.accept=cur.accept||'';fi.multiple=!!cur.multi;cur.capture?fi.setAttribute('capture','environment'):fi.removeAttribute('capture');fi.value='';
+  $('opts').innerHTML=cur.opts.map(o=>o.type==='select'
+    ?`<label>${o.l}</label><select id="o_${o.id}">${o.list.map(x=>`<option>${x}</option>`).join('')}</select>`
+    :`<label>${o.l}</label><input id="o_${o.id}" type="${o.type||'text'}" value="${o.v}">`).join('');
+  render();scrollTo(0,0);
+}
+function home(){$('panel').style.display='none';$('home').style.display='block'}
+function render(){
+  $('list').innerHTML=files.map((f,i)=>`<li><span>${f.name}</span><button onclick="files.splice(${i},1);render()">✕</button></li>`).join('');
+  $('go').textContent=cur.t.split(' ')[0]+' →';
+}
+function add(list){
+  const a=[...list];
+  files=cur.multi?files.concat(a):a.slice(0,1);render();
+}
+$('drop').onclick=()=>$('file').click();
+$('file').onchange=e=>add(e.target.files);
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');add(e.dataTransfer.files)};
+$('go').onclick=async()=>{
+  if(!files.length&&!cur.nofile){$('msg').textContent='Please add a file first.';return}
+  const o={};cur.opts.forEach(x=>o[x.id]=$('o_'+x.id).value);
+  $('go').disabled=true;$('msg').textContent='Working…';
+  try{$('out').innerHTML='';await cur.run(files,o,m=>$('msg').textContent=m,h=>$('out').innerHTML=h);$('msg').textContent='✅ Done! Your download has started.'}
+  catch(e){console.error(e);$('msg').textContent='❌ '+(e.message||'Something went wrong')}
+  $('go').disabled=false;
+};
+
+// ---------- accounts ----------
+let me=null,mode='login';
+const tk=()=>localStorage.getItem('pardhiv_token');
+function paintAuth(){$('auth').innerHTML=me
+  ?`<span>👤 ${esc(me.name)}</span><button class="btn" onclick="logout()">Logout</button>`
+  :`<button class="btn" onclick="showAuth('login')">Login</button><button class="btn pri" onclick="showAuth('signup')">Sign up</button>`}
+function showAuth(m){mode=m;$('am').style.display='flex';$('ae').textContent='';
+  $('nw').style.display=m==='signup'?'block':'none';
+  $('at').textContent=m==='signup'?'Create your account':'Welcome back';
+  $('sw').textContent=m==='signup'?'Already have an account? Login':'New here? Create account'}
+async function submitAuth(){
+  try{
+    const r=await fetch('/api/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:$('an').value,email:$('aem').value,password:$('ap').value})});
+    const d=await r.json();if(!r.ok)throw Error(d.error);
+    localStorage.setItem('pardhiv_token',d.token);me=d.user;paintAuth();$('am').style.display='none';
+  }catch(e){$('ae').textContent=e.message==='Failed to fetch'?'Server not running – run: npm start':e.message}
+}
+function logout(){localStorage.removeItem('pardhiv_token');me=null;paintAuth()}
+(async()=>{
+  if(tk())try{const r=await fetch('/api/me',{headers:{Authorization:'Bearer '+tk()}});
+    if(r.ok)me=(await r.json()).user;else localStorage.removeItem('pardhiv_token')}catch{}
+  paintAuth();
+})();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
